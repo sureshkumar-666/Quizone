@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes to Quiz AI — Hack Day 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle custom scrollbar for dark mode */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-slide-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Ambient Background Glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-indigo-600/15 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-32 h-96 w-96 rounded-full bg-violet-600/10 blur-3xl"></div>
+  </div>
+
+  <div class="relative mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
+    <!-- Top Header -->
+    <header class="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/75 px-5 py-4 shadow-xl shadow-black/20 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-xl shadow-lg shadow-indigo-500/25">
+          ⚡
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              Notes to Quiz AI
+            </h1>
+            <span class="inline-flex items-center rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-300">
+              Hack Day 2026
+            </span>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-400 sm:text-sm">
+            Transform raw lecture notes into interactive, AI-graded study quizzes in seconds.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode / API Key Status Pill -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span
+          id="apiStatusBadge"
+          class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300"
+        >
+          <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+          Demo Fallback Ready
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Two-Panel Responsive Grid -->
+    <main class="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <!-- LEFT PANEL: Inputs & Setup -->
+      <section class="flex flex-col gap-5 rounded-2xl border border-slate-800/90 bg-slate-900/80 p-5 shadow-xl shadow-black/25 backdrop-blur-md lg:col-span-5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+          <div>
+            <h2 class="text-base font-semibold text-white">1. Study Notes &amp; Setup</h2>
+            <p class="text-xs text-slate-400">Paste class notes or load a live demo preset below.</p>
+          </div>
+          <button
+            id="clearNotesBtn"
+            type="button"
+            class="rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white"
+          >
+            Clear
+          </button>
+        </div>
+
+        <!-- Quick Demo Preset Notes -->
+        <div>
+          <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Demo Preset Notes
+          </label>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              data-preset="bst"
+              class="preset-btn group flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-2.5 text-left text-xs font-medium text-slate-200 transition hover:border-indigo-500/60 hover:bg-indigo-500/10 hover:text-white"
+            >
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300 transition group-hover:bg-indigo-500/30">
+                🌳
+              </span>
+              <span class="leading-snug">Computer Science - Binary Search Trees</span>
+            </button>
+
+            <button
+              type="button"
+              data-preset="photosynthesis"
+              class="preset-btn group flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-2.5 text-left text-xs font-medium text-slate-200 transition hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-white"
+            >
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 transition group-hover:bg-emerald-500/30">
+                🌿
+              </span>
+              <span class="leading-snug">Biology - Photosynthesis</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Notes Textarea -->
+        <div>
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="notesInput" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Class Notes / Lecture Text
+            </label>
+            <span id="notesCount" class="font-mono text-[11px] text-slate-500">0 words</span>
+          </div>
+          <textarea
+            id="notesInput"
+            rows="10"
+            placeholder="Paste your lecture notes, textbook summary, or study guide here..."
+            class="w-full resize-y rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-3 text-sm leading-relaxed text-slate-100 placeholder-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25"
+          ></textarea>
+          <p id="inputError" class="mt-1.5 hidden text-xs font-medium text-rose-400"></p>
+        </div>
+
+        <!-- Question Count & Optional API Key -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="numQuestionsSelect" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Number of Questions
+            </label>
+            <select
+              id="numQuestionsSelect"
+              class="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-2.5 text-sm text-slate-100 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25"
+            >
+              <option value="2">2 Questions</option>
+              <option value="3" selected>3 Questions (Default)</option>
+              <option value="5">5 Questions</option>
+              <option value="7">7 Questions</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="apiKeyInput" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Gemini API Key
+              </label>
+              <span class="text-[11px] text-slate-500">Optional</span>
+            </div>
+            <div class="relative">
+              <input
+                id="apiKeyInput"
+                type="password"
+                autocomplete="off"
+                placeholder="Uses fallback if blank"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 py-2.5 pl-3 pr-14 font-mono text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25"
+              />
+              <button
+                id="toggleApiKeyBtn"
+                type="button"
+                class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-slate-800 hover:text-slate-200"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary CTA -->
+        <button
+          id="generateBtn"
+          type="button"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span>⚡ Generate Interactive Quiz</span>
+        </button>
+
+        <!-- Technical Stack Footnote -->
+        <footer class="border-t border-slate-800/80 pt-3.5 text-center text-[11px] leading-relaxed text-slate-400">
+          Built for <span class="font-semibold text-slate-300">Hack Day 2026</span> · Powered by
+          <span class="text-indigo-300">Google AI Studio</span>,
+          <span class="text-indigo-300">Gemini 2.5 Flash API</span> &amp;
+          <span class="text-indigo-300">Firebase Hosting</span>
+        </footer>
+      </section>
+
+      <!-- RIGHT PANEL: Quiz & Results Dashboard -->
+      <section class="flex min-h-[540px] flex-col rounded-2xl border border-slate-800/90 bg-slate-900/80 p-5 shadow-xl shadow-black/25 backdrop-blur-md lg:col-span-7">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+          <div>
+            <h2 class="text-base font-semibold text-white">2. Quiz &amp; Results Dashboard</h2>
+            <p id="dashboardSubtitle" class="text-xs text-slate-400">
+              AI-generated questions and grounded explanations will appear here.
+            </p>
+          </div>
+
+          <!-- Score Badge (Visible after grading) -->
+          <div id="scoreBadge" class="hidden items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-bold shadow-sm">
+            <span id="scoreText">Score: 0 / 3</span>
+          </div>
+        </div>
+
+        <!-- Mode Info Banner (Shows when fallback mock data or live Gemini was used) -->
+        <div
+          id="sourceBanner"
+          class="mb-4 hidden items-center justify-between gap-3 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2.5 text-xs text-slate-300"
+        >
+          <span id="sourceBannerText"></span>
+        </div>
+
+        <!-- STATE 1: Empty State -->
+        <div id="emptyState" class="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-500/25 bg-indigo-500/10 text-3xl">
+            🧠
+          </div>
+          <h3 class="text-lg font-semibold text-white">Ready to test your knowledge?</h3>
+          <p class="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
+            Paste your lecture notes in the left panel—or click a
+            <span class="font-medium text-indigo-300">Demo Preset Notes</span> button—choose your question count, and click
+            <span class="font-medium text-white">⚡ Generate Interactive Quiz</span>.
+          </p>
+          <div class="mt-6 grid w-full max-w-md grid-cols-1 gap-2.5 text-left text-xs text-slate-400 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+              <div class="mb-1 font-semibold text-indigo-300">Step 1</div>
+              Paste notes or pick CS / Biology demo.
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+              <div class="mb-1 font-semibold text-indigo-300">Step 2</div>
+              Answer the 4-option MCQs generated by Gemini.
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+              <div class="mb-1 font-semibold text-indigo-300">Step 3</div>
+              Check answers &amp; review grounded explanations.
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE 2: Loading Spinner -->
+        <div id="loadingState" class="hidden flex-1 flex-col items-center justify-center px-4 py-16 text-center">
+          <div class="relative mb-5 flex h-16 w-16 items-center justify-center">
+            <div class="absolute inset-0 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500"></div>
+            <span class="text-xl">⚡</span>
+          </div>
+          <p class="text-base font-semibold text-white">
+            Gemini API is parsing notes &amp; generating questions...
+          </p>
+          <p class="mt-1.5 text-xs text-slate-400">
+            Structuring multiple-choice distractors and note-grounded explanations
+          </p>
+        </div>
+
+        <!-- STATE 3: Quiz Container -->
+        <div id="quizContainer" class="hidden flex-1 flex-col gap-5">
+          <div id="questionsList" class="flex flex-col gap-5"></div>
+
+          <p id="quizValidationMsg" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-300"></p>
+
+          <!-- Quiz Action Bar -->
+          <div class="mt-auto flex flex-col gap-3 border-t border-slate-800 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              id="checkAnswersBtn"
+              type="button"
+              class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-[0.99]"
+            >
+              ✓ Check Answers &amp; View AI Explanations
+            </button>
+
+            <button
+              id="retakeBtn"
+              type="button"
+              class="hidden items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-700"
+            >
+              Reset Answers
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & DEMO PRESETS
+    // =========================================================================
+    // Optionally hardcode your key for local hackathon demos, or paste it in the UI input.
+    const DEFAULT_GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY';
+
+    const PRESET_NOTES = {
+      bst: `Computer Science Lecture: Binary Search Trees (BST)
+A Binary Search Tree (BST) is a node-based binary tree data structure with the following ordering invariant:
+1. The left subtree of a node contains only nodes with keys strictly less than the node's key.
+2. The right subtree of a node contains only nodes with keys strictly greater than the node's key.
+3. Both the left and right subtrees must also be binary search trees.
+
+Time Complexity & Operations:
+- Search, Insertion, and Deletion take O(h) time, where h is the height of the tree.
+- In a balanced BST (such as an AVL tree or Red-Black tree), h = O(log n), yielding O(log n) average-case operations.
+- In the worst case—when elements are inserted in sorted or reverse-sorted order—a standard unbalanced BST degenerates into a skewed linked list of height n, degrading search, insert, and delete to O(n).
+
+Tree Traversals:
+- In-order traversal (Left, Root, Right) visits all keys in ascending sorted order.
+- Pre-order traversal (Root, Left, Right) is useful for serializing or copying tree structure.
+- Post-order traversal (Left, Right, Root) is commonly used to delete or free nodes from bottom to top.
+- Deletion of a node with two children typically replaces the node with its in-order successor (the smallest key in its right subtree) or in-order predecessor (the largest key in its left subtree).`,
+
+      photosynthesis: `Biology Lecture: Photosynthesis
+Photosynthesis is the biochemical process by which photoautotrophs (such as plants, algae, and cyanobacteria) convert light energy into chemical energy stored in glucose. The overall balanced chemical equation is:
+6 CO2 + 6 H2O + Light Energy -> C6H12O6 + 6 O2
+
+Chloroplast Structure & Two Stages:
+Photosynthesis takes place inside chloroplasts and consists of two main stages:
+1. Light-Dependent Reactions (Thylakoid Membranes):
+   - Chlorophyll a and accessory pigments in Photosystem II (PSII) and Photosystem I (PSI) absorb photons, exciting electrons.
+   - Water molecules are split (photolysis) at PSII, releasing O2 gas as a byproduct, along with protons (H+) and electrons.
+   - As electrons move down the electron transport chain, a proton gradient drives ATP synthase to produce ATP, while electrons reduce NADP+ to NADPH.
+2. Calvin Cycle / Light-Independent Reactions (Stroma):
+   - Does not directly require photons, but depends on ATP and NADPH generated by the light-dependent reactions.
+   - Carbon fixation: the enzyme RuBisCO catalyzes the attachment of CO2 to ribulose-1,5-bisphosphate (RuBP).
+   - Reduction & Regeneration: ATP and NADPH power the conversion of 3-PGA into G3P (glyceraldehyde-3-phosphate), which is used to synthesize glucose and regenerate RuBP.`
+    };
+
+    // Rich fallback question banks for instant zero-config demos
+    const MOCK_QUIZ_BANK = {
+      bst: [
+        {
+          question: 'Which BST traversal visits all keys in ascending sorted order?',
+          options: [
+            'Pre-order traversal (Root, Left, Right)',
+            'In-order traversal (Left, Root, Right)',
+            'Post-order traversal (Left, Right, Root)',
+            'Level-order breadth-first traversal'
+          ],
+          correctAnswerIndex: 1,
+          explanation:
+            'Because every node in a BST is greater than all keys in its left subtree and smaller than all keys in its right subtree, an in-order traversal (Left, Root, Right) visits keys in ascending sorted order.'
+        },
+        {
+          question: 'What happens to search time complexity when elements are inserted into an unbalanced BST in strictly sorted order?',
+          options: [
+            'It remains O(log n) due to automatic balancing',
+            'It improves to O(1) amortized lookup',
+            'It degrades to O(n) as the tree becomes skewed like a linked list',
+            'It becomes O(n log n) per search operation'
+          ],
+          correctAnswerIndex: 2,
+          explanation:
+            'Inserting sorted elements into an unbalanced BST creates a skewed tree of height n (essentially a linked list), causing O(h) operations like search, insert, and delete to degrade to O(n).'
+        },
+        {
+          question: 'When deleting a BST node that has two children, what commonly replaces the deleted node?',
+          options: [
+            'The root node of the entire tree',
+            'Its in-order successor or in-order predecessor',
+            'Any leaf node from the left subtree',
+            'The parent node directly above it'
+          ],
+          correctAnswerIndex: 1,
+          explanation:
+            'To preserve the BST ordering invariant when deleting a node with two children, the node is replaced by its in-order successor (smallest key in the right subtree) or in-order predecessor (largest key in the left subtree).'
+        },
+        {
+          question: 'What is the time complexity of search, insertion, and deletion in a balanced BST (such as an AVL or Red-Black tree)?',
+          options: ['O(1)', 'O(log n)', 'O(n)', 'O(n^2)'],
+          correctAnswerIndex: 1,
+          explanation:
+            'BST operations take O(h) time where h is height. Balanced BSTs keep height h = O(log n), giving O(log n) search, insertion, and deletion.'
+        },
+        {
+          question: 'Which traversal order is commonly used to delete or free BST nodes from bottom to top?',
+          options: [
+            'Post-order traversal (Left, Right, Root)',
+            'In-order traversal (Left, Root, Right)',
+            'Pre-order traversal (Root, Left, Right)',
+            'Reverse-order traversal'
+          ],
+          correctAnswerIndex: 0,
+          explanation:
+            'Post-order traversal visits children (Left, Right) before the Root, making it ideal for safely deleting or freeing child nodes before their parent.'
+        },
+        {
+          question: 'Which statement accurately defines the core Binary Search Tree invariant?',
+          options: [
+            'Left children are greater than the parent; right children are smaller',
+            'Left subtree keys are strictly less than the node key; right subtree keys are strictly greater',
+            'Every node must have exactly zero or two children',
+            'All leaves must reside at the exact same depth'
+          ],
+          correctAnswerIndex: 1,
+          explanation:
+            'The BST invariant states that all keys in the left subtree are strictly less than the node key, all keys in the right subtree are strictly greater, and both subtrees are themselves BSTs.'
+        },
+        {
+          question: 'Which traversal is most useful for serializing or copying the exact structure of a BST?',
+          options: [
+            'In-order traversal',
+            'Post-order traversal',
+            'Pre-order traversal',
+            'Zig-zag traversal'
+          ],
+          correctAnswerIndex: 2,
+          explanation:
+            'Pre-order traversal (Root, Left, Right) processes each parent node before its children, allowing the tree structure to be reconstructed directly when deserialized.'
+        }
+      ],
+      photosynthesis: [
+        {
+          question: 'Where do the light-dependent reactions of photosynthesis take place inside the chloroplast?',
+          options: [
+            'In the stroma',
+            'Across the thylakoid membranes',
+            'Inside the mitochondrial matrix',
+            'In the outer cell wall'
+          ],
+          correctAnswerIndex: 1,
+          explanation:
+            'The notes state that the light-dependent reactions occur in the thylakoid membranes, where chlorophyll in PSII and PSI absorbs light to produce ATP, NADPH, and O2.'
+        },
+        {
+          question: 'What is the direct source of the oxygen gas (O2) released during photosynthesis?',
+          options: [
+            'Carbon dioxide (CO2) broken down in the Calvin cycle',
+            'Glucose (C6H12O6) oxidation',
+            'Photolysis (splitting) of water molecules (H2O) at Photosystem II',
+            'Breakdown of RuBisCO enzymes'
+          ],
+          correctAnswerIndex: 2,
+          explanation:
+            'During the light-dependent reactions, water molecules are split (photolysis) at Photosystem II, releasing O2 gas as a byproduct along with protons and electrons.'
+        },
+        {
+          question: 'Which enzyme catalyzes carbon fixation by attaching CO2 to RuBP in the Calvin cycle?',
+          options: ['ATP synthase', 'RuBisCO', 'Chlorophyll a', 'NADP+ reductase'],
+          correctAnswerIndex: 1,
+          explanation:
+            'In the stroma during the Calvin cycle, the enzyme RuBisCO catalyzes carbon fixation by attaching CO2 to ribulose-1,5-bisphosphate (RuBP).'
+        },
+        {
+          question: 'Which two energy-carrying molecules produced by the light-dependent reactions power the Calvin cycle?',
+          options: [
+            'Glucose and O2',
+            'ATP and NADPH',
+            'CO2 and H2O',
+            'RuBP and 3-PGA'
+          ],
+          correctAnswerIndex: 1,
+          explanation:
+            'Although the Calvin cycle is light-independent, it depends on the ATP and NADPH generated during the light-dependent reactions to reduce 3-PGA into G3P.'
+        },
+        {
+          question: 'What three-carbon sugar produced in the Calvin cycle is used to synthesize glucose and regenerate RuBP?',
+          options: ['G3P (glyceraldehyde-3-phosphate)', 'NADP+', 'Chlorophyll b', 'Pyruvate'],
+          correctAnswerIndex: 0,
+          explanation:
+            'ATP and NADPH power the conversion of 3-PGA into G3P, which plants use both to synthesize glucose and to regenerate RuBP so the cycle can continue.'
+        },
+        {
+          question: 'In the balanced chemical equation for photosynthesis, what are the inputs required to form glucose and oxygen?',
+          options: [
+            '6 O2 + 6 H2O + ATP',
+            '6 CO2 + 6 H2O + Light Energy',
+            '6 CO2 + 6 O2 + Light Energy',
+            'C6H12O6 + 6 H2O'
+          ],
+          correctAnswerIndex: 1,
+          explanation:
+            'The overall balanced equation for photosynthesis is 6 CO2 + 6 H2O + Light Energy -> C6H12O6 + 6 O2.'
+        },
+        {
+          question: 'What drives ATP synthase to produce ATP during the light-dependent reactions?',
+          options: [
+            'Direct absorption of CO2 by RuBP',
+            'A proton (H+) gradient created as electrons move down the electron transport chain',
+            'Heat released from glucose breakdown',
+            'Osmotic pressure in the stroma'
+          ],
+          correctAnswerIndex: 1,
+          explanation:
+            'As excited electrons travel down the electron transport chain, a proton gradient builds up and drives ATP synthase to synthesize ATP.'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // STATE & DOM ELEMENTS
+    // =========================================================================
+    const state = {
+      quiz: [],
+      userAnswers: {},
+      isGraded: false,
+      lastSource: 'fallback' // 'gemini' | 'fallback'
+    };
+
+    const els = {
+      notesInput: document.getElementById('notesInput'),
+      notesCount: document.getElementById('notesCount'),
+      inputError: document.getElementById('inputError'),
+      clearNotesBtn: document.getElementById('clearNotesBtn'),
+      numQuestionsSelect: document.getElementById('numQuestionsSelect'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      toggleApiKeyBtn: document.getElementById('toggleApiKeyBtn'),
+      apiStatusBadge: document.getElementById('apiStatusBadge'),
+      generateBtn: document.getElementById('generateBtn'),
+      dashboardSubtitle: document.getElementById('dashboardSubtitle'),
+      scoreBadge: document.getElementById('scoreBadge'),
+      scoreText: document.getElementById('scoreText'),
+      sourceBanner: document.getElementById('sourceBanner'),
+      sourceBannerText: document.getElementById('sourceBannerText'),
+      emptyState: document.getElementById('emptyState'),
+      loadingState: document.getElementById('loadingState'),
+      quizContainer: document.getElementById('quizContainer'),
+      questionsList: document.getElementById('questionsList'),
+      quizValidationMsg: document.getElementById('quizValidationMsg'),
+      checkAnswersBtn: document.getElementById('checkAnswersBtn'),
+      retakeBtn: document.getElementById('retakeBtn')
+    };
+
+    // =========================================================================
+    // GEMINI API INTEGRATION LOGIC
+    // =========================================================================
+    /**
+     * Generates structured multiple-choice quiz questions from educational notes
+     * using the Gemini 2.5 Flash API with structured JSON output, with seamless
+     * fallback mock data if the API key is missing or an API error occurs.
+     *
+     * @param {string} notesText
+     * @param {number} numQuestions
+     * @returns {Promise<{ questions: Array, source: 'gemini' | 'fallback', note?: string }>}
+     */
+    async function generateQuizWithGemini(notesText, numQuestions) {
+      const userEnteredKey = els.apiKeyInput.value.trim();
+      const apiKey = userEnteredKey || DEFAULT_GEMINI_API_KEY;
+      const hasValidKey = Boolean(apiKey && apiKey !== 'YOUR_GEMINI_API_KEY');
+
+      if (!hasValidKey) {
+        // Brief simulated latency so the loading state is visible during demos
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        return {
+          questions: buildFallbackQuiz(notesText, numQuestions),
+          source: 'fallback',
+          note: 'No Gemini API key provided — running seamlessly with local demo fallback data.'
+        };
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`;
+
+      const systemPrompt = [
+        `You are an expert educational assessment designer.`,
+        `Generate exactly ${numQuestions} high-quality multiple-choice questions strictly grounded in the provided lecture notes.`,
+        `Return ONLY a JSON array of objects. Each object must have:`,
+        `- "question": string`,
+        `- "options": array of exactly 4 concise strings`,
+        `- "correctAnswerIndex": integer from 0 to 3 indicating the index of the correct option`,
+        `- "explanation": string explaining clearly why the correct answer is right based on the submitted notes.`
+      ].join('\n');
+
+      const requestBody = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `${systemPrompt}\n\nLECTURE NOTES:\n"""\n${notesText}\n"""`
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                question: { type: 'STRING' },
+                options: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' }
+                },
+                correctAnswerIndex: { type: 'INTEGER' },
+                explanation: { type: 'STRING' }
+              },
+              required: ['question', 'options', 'correctAnswerIndex', 'explanation']
+            }
+          }
+        }
+      };
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+          const errorPayload = await response.text();
+          throw new Error(`Gemini API HTTP ${response.status}: ${errorPayload}`);
+        }
+
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('Empty response text from Gemini API.');
+        }
+
+        const parsed = JSON.parse(rawText);
+        const normalized = normalizeQuizArray(parsed, numQuestions);
+
+        if (normalized.length === 0) {
+          throw new Error('Gemini returned zero valid questions.');
+        }
+
+        return {
+          questions: normalized,
+          source: 'gemini',
+          note: `Generated live via Gemini 2.5 Flash (${normalized.length} questions).`
+        };
+      } catch (err) {
+        console.warn('Gemini API fallback triggered:', err);
+        return {
+          questions: buildFallbackQuiz(notesText, numQuestions),
+          source: 'fallback',
+          note: `Gemini API unavailable (${err.message.slice(0, 80)}). Loaded fallback quiz seamlessly.`
+        };
+      }
+    }
+
+    /**
+     * Validates and normalizes parsed JSON quiz items from Gemini.
+     */
+    function normalizeQuizArray(rawArray, limit) {
+      if (!Array.isArray(rawArray)) return [];
+      return rawArray
+        .filter(
+          (item) =>
+            item &&
+            typeof item.question === 'string' &&
+            Array.isArray(item.options) &&
+            item.options.length === 4 &&
+            Number.isInteger(item.correctAnswerIndex) &&
+            item.correctAnswerIndex >= 0 &&
+            item.correctAnswerIndex <= 3 &&
+            typeof item.explanation === 'string'
+        )
+        .slice(0, limit);
+    }
+
+    /**
+     * Builds fallback quiz questions matching preset topics or synthesizing
+     * note-grounded questions from custom pasted text when no API key is set.
+     */
+    function buildFallbackQuiz(notesText, numQuestions) {
+      const lower = notesText.toLowerCase();
+
+      if (lower.includes('binary search tree') || lower.includes('bst') || lower.includes('in-order')) {
+        return MOCK_QUIZ_BANK.bst.slice(0, numQuestions);
+      }
+      if (lower.includes('photosynthesis') || lower.includes('thylakoid') || lower.includes('calvin cycle')) {
+        return MOCK_QUIZ_BANK.photosynthesis.slice(0, numQuestions);
+      }
+
+      // Dynamic fallback for arbitrary custom notes
+      const sentences = notesText
+        .split(/(?<=[.!?])\s+|\n+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 25);
+
+      const generated = [];
+      for (let i = 0; i < numQuestions; i++) {
+        const snippet = sentences[i % Math.max(sentences.length, 1)] || notesText.slice(0, 120);
+        const cleanSnippet = snippet.length > 110 ? `${snippet.slice(0, 107)}...` : snippet;
+        const correctIdx = i % 4;
+
+        const distractors = [
+          'The notes state the exact opposite relationship occurs in all cases.',
+          'This concept is explicitly excluded as unrelated to the core topic.',
+          'It only applies when no input conditions are satisfied.'
+        ];
+
+        const options = [];
+        let dIdx = 0;
+        for (let opt = 0; opt < 4; opt++) {
+          if (opt === correctIdx) {
+            options.push(cleanSnippet);
+          } else {
+            options.push(distractors[dIdx++]);
+          }
+        }
+
+        generated.push({
+          question: `Based on the submitted notes (Key Point #${i + 1}), which statement is accurate?`,
+          options,
+          correctAnswerIndex: correctIdx,
+          explanation: `According to your notes: "${cleanSnippet}". Adding a Gemini API key enables deep conceptual synthesis for custom notes.`
+        });
+      }
+
+      return generated;
+    }
+
+    // =========================================================================
+    // UI RENDERING & INTERACTION HANDLERS
+    // =========================================================================
+    function updateNotesCount() {
+      const text = els.notesInput.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      els.notesCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+    }
+
+    function updateApiStatusBadge() {
+      const hasKey = Boolean(
+        els.apiKeyInput.value.trim() ||
+          (DEFAULT_GEMINI_API_KEY && DEFAULT_GEMINI_API_KEY !== 'YOUR_GEMINI_API_KEY')
+      );
+
+      if (hasKey) {
+        els.apiStatusBadge.className =
+          'inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300';
+        els.apiStatusBadge.innerHTML =
+          '<span class="h-2 w-2 rounded-full bg-emerald-400"></span> Gemini 2.5 Flash Live';
+      } else {
+        els.apiStatusBadge.className =
+          'inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300';
+        els.apiStatusBadge.innerHTML =
+          '<span class="h-2 w-2 rounded-full bg-amber-400"></span> Demo Fallback Ready';
+      }
+    }
+
+    function setDashboardView(view) {
+      els.emptyState.classList.toggle('hidden', view !== 'empty');
+      els.emptyState.classList.toggle('flex', view === 'empty');
+
+      els.loadingState.classList.toggle('hidden', view !== 'loading');
+      els.loadingState.classList.toggle('flex', view === 'loading');
+
+      els.quizContainer.classList.toggle('hidden', view !== 'quiz');
+      els.quizContainer.classList.toggle('flex', view === 'quiz');
+    }
+
+    function renderQuiz() {
+      els.questionsList.innerHTML = '';
+      els.quizValidationMsg.classList.add('hidden');
+
+      state.quiz.forEach((item, qIdx) => {
+        const selectedIdx = state.userAnswers[qIdx];
+        const isCorrect = state.isGraded && selectedIdx === item.correctAnswerIndex;
+        const isWrong = state.isGraded && selectedIdx !== undefined && selectedIdx !== item.correctAnswerIndex;
+        const isSkipped = state.isGraded && selectedIdx === undefined;
+
+        const card = document.createElement('article');
+        card.className =
+          'animate-fade-slide-up rounded-2xl border border-slate-800 bg-slate-950/70 p-4 sm:p-5 transition';
+
+        // Question Header
+        const header = document.createElement('div');
+        header.className = 'mb-3.5 flex items-start justify-between gap-3';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'flex items-start gap-2.5';
+
+        const numBadge = document.createElement('span');
+        numBadge.className =
+          'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 font-mono text-xs font-bold text-indigo-300';
+        numBadge.textContent = `${qIdx + 1}`;
+
+        const qText = document.createElement('h3');
+        qText.className = 'text-sm font-semibold leading-relaxed text-white sm:text-[15px]';
+        qText.textContent = item.question;
+
+        titleWrap.appendChild(numBadge);
+        titleWrap.appendChild(qText);
+        header.appendChild(titleWrap);
+
+        if (state.isGraded) {
+          const statusTag = document.createElement('span');
+          if (isCorrect) {
+            statusTag.className =
+              'shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300';
+            statusTag.textContent = 'Correct';
+          } else if (isWrong) {
+            statusTag.className =
+              'shrink-0 rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300';
+            statusTag.textContent = 'Incorrect';
+          } else if (isSkipped) {
+            statusTag.className =
+              'shrink-0 rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300';
+            statusTag.textContent = 'Unanswered';
+          }
+          header.appendChild(statusTag);
+        }
+
+        card.appendChild(header);
+
+        // Options List (4 radio options)
+        const optionsGroup = document.createElement('div');
+        optionsGroup.className = 'flex flex-col gap-2';
+
+        const letters = ['A', 'B', 'C', 'D'];
+        item.options.forEach((optText, optIdx) => {
+          const isSelected = selectedIdx === optIdx;
+          const isRightOption = optIdx === item.correctAnswerIndex;
+
+          let labelClasses =
+            'group flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition cursor-pointer ';
+          let dotClasses =
+            'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition ';
+
+          if (!state.isGraded) {
+            if (isSelected) {
+              labelClasses += 'border-indigo-500 bg-indigo-500/15 text-white shadow-sm shadow-indigo-500/10';
+              dotClasses += 'border-indigo-400 bg-indigo-500 text-white';
+            } else {
+              labelClasses +=
+                'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600 hover:bg-slate-800/80 hover:text-white';
+              dotClasses += 'border-slate-600 bg-slate-900 text-slate-400 group-hover:border-slate-400';
+            }
+          } else {
+            labelClasses = labelClasses.replace('cursor-pointer', 'cursor-default');
+            if (isRightOption) {
+              labelClasses += 'border-emerald-500/70 bg-emerald-500/15 text-emerald-100';
+              dotClasses += 'border-emerald-400 bg-emerald-500 text-white';
+            } else if (isSelected && !isRightOption) {
+              labelClasses += 'border-rose-500/70 bg-rose-500/15 text-rose-100';
+              dotClasses += 'border-rose-400 bg-rose-500 text-white';
+            } else {
+              labelClasses += 'border-slate-800/70 bg-slate-900/40 text-slate-400 opacity-75';
+              dotClasses += 'border-slate-700 bg-slate-900 text-slate-500';
+            }
+          }
+
+          const label = document.createElement('label');
+          label.className = labelClasses;
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = `question-${qIdx}`;
+          radio.value = String(optIdx);
+          radio.checked = isSelected;
+          radio.disabled = state.isGraded;
+          radio.className = 'sr-only';
+
+          radio.addEventListener('change', () => {
+            if (state.isGraded) return;
+            state.userAnswers[qIdx] = optIdx;
+            renderQuiz();
+          });
+
+          const letterDot = document.createElement('span');
+          letterDot.className = dotClasses;
+          letterDot.textContent = letters[optIdx];
+
+          const optionText = document.createElement('span');
+          optionText.className = 'flex-1 leading-snug';
+          optionText.textContent = optText;
+
+          label.appendChild(radio);
+          label.appendChild(letterDot);
+          label.appendChild(optionText);
+
+          if (state.isGraded && isRightOption) {
+            const checkIcon = document.createElement('span');
+            checkIcon.className = 'text-xs font-bold text-emerald-300';
+            checkIcon.textContent = '✓ Correct Answer';
+            label.appendChild(checkIcon);
+          } else if (state.isGraded && isSelected && !isRightOption) {
+            const crossIcon = document.createElement('span');
+            crossIcon.className = 'text-xs font-bold text-rose-300';
+            crossIcon.textContent = '✕ Your Choice';
+            label.appendChild(crossIcon);
+          }
+
+          optionsGroup.appendChild(label);
+        });
+
+        card.appendChild(optionsGroup);
+
+        // Structured AI Explanation Box (Revealed after checking answers)
+        if (state.isGraded) {
+          const explanationBox = document.createElement('div');
+          explanationBox.className =
+            'animate-fade-slide-up mt-3.5 rounded-xl border border-indigo-500/25 bg-indigo-950/35 p-3.5 text-xs leading-relaxed text-slate-200';
+
+          const expHeader = document.createElement('div');
+          expHeader.className = 'mb-1 flex items-center gap-1.5 font-semibold text-indigo-300';
+          expHeader.innerHTML = '<span>✨ AI Explanation (Grounded in Notes)</span>';
+
+          const expBody = document.createElement('p');
+          expBody.className = 'text-slate-300';
+          expBody.textContent = item.explanation;
+
+          explanationBox.appendChild(expHeader);
+          explanationBox.appendChild(expBody);
+          card.appendChild(explanationBox);
+        }
+
+        els.questionsList.appendChild(card);
+      });
+
+      // Toggle action buttons and score badge
+      if (state.isGraded) {
+        els.checkAnswersBtn.classList.add('hidden');
+        els.retakeBtn.classList.remove('hidden');
+        els.retakeBtn.classList.add('flex');
+      } else {
+        els.checkAnswersBtn.classList.remove('hidden');
+        els.retakeBtn.classList.add('hidden');
+        els.retakeBtn.classList.remove('flex');
+        els.scoreBadge.classList.add('hidden');
+        els.scoreBadge.classList.remove('inline-flex');
+      }
+    }
+
+    function gradeQuiz() {
+      const answeredCount = Object.keys(state.userAnswers).length;
+      if (answeredCount === 0) {
+        els.quizValidationMsg.textContent =
+          'Select at least one answer option before checking your score and AI explanations.';
+        els.quizValidationMsg.classList.remove('hidden');
+        return;
+      }
+
+      els.quizValidationMsg.classList.add('hidden');
+      state.isGraded = true;
+
+      let score = 0;
+      state.quiz.forEach((item, idx) => {
+        if (state.userAnswers[idx] === item.correctAnswerIndex) {
+          score += 1;
+        }
+      });
+
+      const total = state.quiz.length;
+      const ratio = total > 0 ? score / total : 0;
+
+      els.scoreText.textContent = `Score: ${score} / ${total}`;
+      els.scoreBadge.classList.remove('hidden');
+      els.scoreBadge.classList.add('inline-flex');
+
+      if (ratio >= 0.7) {
+        els.scoreBadge.className =
+          'inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1.5 text-sm font-bold text-emerald-300 shadow-sm';
+      } else if (ratio >= 0.4) {
+        els.scoreBadge.className =
+          'inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/15 px-3.5 py-1.5 text-sm font-bold text-amber-300 shadow-sm';
+      } else {
+        els.scoreBadge.className =
+          'inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-sm font-bold text-rose-300 shadow-sm';
+      }
+
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-preset');
+        if (PRESET_NOTES[key]) {
+          els.notesInput.value = PRESET_NOTES[key];
+          els.inputError.classList.add('hidden');
+          updateNotesCount();
+        }
+      });
+    });
+
+    els.notesInput.addEventListener('input', () => {
+      updateNotesCount();
+      if (els.notesInput.value.trim().length > 0) {
+        els.inputError.classList.add('hidden');
+      }
+    });
+
+    els.clearNotesBtn.addEventListener('click', () => {
+      els.notesInput.value = '';
+      els.inputError.classList.add('hidden');
+      updateNotesCount();
+      els.notesInput.focus();
+    });
+
+    els.apiKeyInput.addEventListener('input', updateApiStatusBadge);
+
+    els.toggleApiKeyBtn.addEventListener('click', () => {
+      const isHidden = els.apiKeyInput.type === 'password';
+      els.apiKeyInput.type = isHidden ? 'text' : 'password';
+      els.toggleApiKeyBtn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    els.generateBtn.addEventListener('click', async () => {
+      const notesText = els.notesInput.value.trim();
+      const numQuestions = parseInt(els.numQuestionsSelect.value, 10) || 3;
+
+      if (notesText.length < 20) {
+        els.inputError.textContent =
+          'Please paste at least a short paragraph of class notes (or click a Demo Preset button above).';
+        els.inputError.classList.remove('hidden');
+        els.notesInput.focus();
+        return;
+      }
+
+      els.inputError.classList.add('hidden');
+      els.generateBtn.disabled = true;
+      els.sourceBanner.classList.add('hidden');
+      els.scoreBadge.classList.add('hidden');
+      els.scoreBadge.classList.remove('inline-flex');
+      els.dashboardSubtitle.textContent = 'Parsing notes and preparing your quiz...';
+      setDashboardView('loading');
+
+      const result = await generateQuizWithGemini(notesText, numQuestions);
+
+      state.quiz = result.questions;
+      state.userAnswers = {};
+      state.isGraded = false;
+      state.lastSource = result.source;
+
+      els.generateBtn.disabled = false;
+      els.dashboardSubtitle.textContent = `Answer all ${state.quiz.length} questions below, then check your score.`;
+
+      if (result.note) {
+        els.sourceBanner.classList.remove('hidden');
+        els.sourceBanner.classList.add('flex');
+        els.sourceBannerText.textContent =
+          result.source === 'gemini' ? `⚡ ${result.note}` : `ℹ️ ${result.note}`;
+      }
+
+      renderQuiz();
+      setDashboardView('quiz');
+    });
+
+    els.checkAnswersBtn.addEventListener('click', gradeQuiz);
+
+    els.retakeBtn.addEventListener('click', () => {
+      state.userAnswers = {};
+      state.isGraded = false;
+      els.dashboardSubtitle.textContent = `Answer all ${state.quiz.length} questions below, then check your score.`;
+      renderQuiz();
+    });
+
+    // Initialize UI state
+    updateNotesCount();
+    updateApiStatusBadge();
+    setDashboardView('empty');
+  </script>
+
+<script type="module">
+  import { createClient } from
+    "https://esm.sh/@supabase/supabase-js@2";
+
+  const SUPABASE_URL =
+    "https://jyexmlrxwsegwcmhdnjp.supabase.co";
+
+  const SUPABASE_KEY = "sb_publishable_RTekHxwveb4xB2tse3sf2A_qTstNPy9";
+
+  window.quizoneSupabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("QuizOne Supabase initialized successfully!");
+</script>
+
+
+</body>
+</html>
